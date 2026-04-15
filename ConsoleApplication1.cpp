@@ -1,4 +1,4 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <cstdlib>
 #include <locale.h>
@@ -26,137 +26,51 @@ typedef struct NODE
 } NODE;
 
 
-NODE* elem(char x)
+NODE* elem(product x)
 {
-	NODE* p=NULL;
-	p = (NODE*)malloc(sizeof(NODE));
-	p->info = x;
-	p->next = NULL;
-	p->prev = NULL;
-	return p;
+NODE* p=NULL;
+p = (NODE*)malloc(sizeof(NODE));
+p->info = (product*)malloc(sizeof(product));
+*(p->info) = x;
+p->next = NULL;
+p->prev = NULL;
+return p;
 }
 
 
 
-NODE* Add(NODE* head, char x, NODE** tail)
+NODE* Add(NODE* head, product x, NODE** tail)
 {
-	NODE *p;
-	p = elem(x);
-	if (!head)
-	{
-		head = p;
-		(*tail) = p;
-	}
-	else
-	{
-		(*tail)->next = p;
-		p->prev = (*tail);
-		(*tail) = p;
-	}
-	return head;
+NODE *p;
+p = elem(x);
+if (!head)
+{
+head = p;
+(*tail) = p;
+}
+else
+{
+(*tail)->next = p;
+p->prev = (*tail);
+(*tail) = p;
+}
+return head;
 }
 
-NODE* vvod(NODE* head, NODE** tail)
-{
-	char x;
-	while (1) 
-	{
-		scanf(" %c", &x);
-		if (x == '.') break;
-		head = Add(head, x, tail);
-	}
-	return head;
-}
-
-
-
-NODE* zamena(NODE* head, char x)
-{
-	NODE* p; NODE* q;
-	p = head;
-	if (head->info == x)
-	{
-		q = elem('1');
-		q->next = elem('2');
-		q->next->prev = q;
-		q->next->next = elem('3');
-		q->next->next->prev = q->next;
-		q->next->next->next = p->next;
-		p->next->prev = q->next->next;
-		free(p);
-		head = q;
-	}
-	else
-	{
-		while (p)
-		{
-			if (p->info == x)
-			{
-				q = elem('1');
-				q->prev = p->prev;
-				p->prev->next = q;
-				q->next = elem('2');
-				q->next->prev = q;
-				q->next->next = elem('3');
-				q->next->next->prev = q->next;
-				q->next->next->next = p->next;
-				p->next->prev = q->next->next;
-				free(p);
-				p = q->next->next->next;
-			}
-			else
-			{
-				p = p->next;
-			}
-		}
-	}
-	return head;
-}
-
-void vivod(NODE* head)
-{
-	NODE* p = head;
-	printf("Список: ");
-	while (p != NULL)
-	{
-		printf("%c <-> ", p->info);
-		p = p->next; // Переходим к следующему
-	}
-	printf("NULL\n");
-}
-
-typedef struct product
-{
-    char code[50];
-    char* name;
-    char* price;
-    char* qty;
-    char* adress;
-    char* postav;
-} product;
-
-typedef struct spisok_productov // структура, состоящая из массива продуктов и его длины
-{
-    product* product;
-    int length;
-} massiv_productov;
-
-massiv_productov* vvod(char* filename)
+NODE* vvod(char* filename, NODE** tail)
 {
     FILE* f;
-    product* prod;
-    product* i;
-    massiv_productov* massiv = (massiv_productov*)malloc(sizeof(massiv_productov));
+    NODE* head = NULL;
+    *tail = NULL;
 
+    char temp_code[50];
     char temp_name[100];
     char temp_price[20];
     char temp_qty[20];
     char temp_adress[100];
     char temp_postav[100];
 
-    int n = 10, k = 0;
-    prod = (product*)malloc(n * sizeof(product));
-    i = prod;
+    product prod;
 
     if ((f = fopen(filename, "r")) == NULL)
     {
@@ -165,141 +79,153 @@ massiv_productov* vvod(char* filename)
     }
     else
     {
-        while (k < n && !feof(f))
+        while (!feof(f))
         {
-            fgets(i->code, sizeof(i->code), f);
-            char* find = strchr(i->code, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
+            if (fgets(temp_code, sizeof(temp_code), f) == NULL) break;
+            char* find = strchr(temp_code, '\n');
+            if (find) *find = '\0';
+            if (strlen(temp_code) == 0) break;
+            strcpy(prod.code, temp_code);
 
-            fgets(temp_name, sizeof(temp_name), f);
+            if (fgets(temp_name, sizeof(temp_name), f) == NULL) break;
             find = strchr(temp_name, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
-            i->name = (char*)malloc((strlen(temp_name) + 1) * sizeof(char));
-            strcpy(i->name, temp_name);
+            if (find) *find = '\0';
+            prod.name = (char*)malloc((strlen(temp_name) + 1) * sizeof(char));
+            strcpy(prod.name, temp_name);
 
-            fgets(temp_price, sizeof(temp_price), f);
+            if (fgets(temp_price, sizeof(temp_price), f) == NULL) break;
             find = strchr(temp_price, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
-            i->price = (char*)malloc((strlen(temp_price) + 1) * sizeof(char));
-            strcpy(i->price, temp_price);
+            if (find) *find = '\0';
+            prod.price = (char*)malloc((strlen(temp_price) + 1) * sizeof(char));
+            strcpy(prod.price, temp_price);
 
-            fgets(temp_qty, sizeof(temp_qty), f);
+            if (fgets(temp_qty, sizeof(temp_qty), f) == NULL) break;
             find = strchr(temp_qty, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
-            i->qty = (char*)malloc((strlen(temp_qty) + 1) * sizeof(char));
-            strcpy(i->qty, temp_qty);
+            if (find) *find = '\0';
+            prod.qty = (char*)malloc((strlen(temp_qty) + 1) * sizeof(char));
+            strcpy(prod.qty, temp_qty);
 
-            fgets(temp_adress, sizeof(temp_adress), f);
+            if (fgets(temp_adress, sizeof(temp_adress), f) == NULL) break;
             find = strchr(temp_adress, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
-            i->adress = (char*)malloc((strlen(temp_adress) + 1) * sizeof(char));
-            strcpy(i->adress, temp_adress);
+            if (find) *find = '\0';
+            prod.adress = (char*)malloc((strlen(temp_adress) + 1) * sizeof(char));
+            strcpy(prod.adress, temp_adress);
 
-            fgets(temp_postav, sizeof(temp_postav), f);
+            if (fgets(temp_postav, sizeof(temp_postav), f) == NULL) break;
             find = strchr(temp_postav, '\n');
-            if (find)
-            {
-                *find = '\0';
-            }
-            i->postav = (char*)malloc((strlen(temp_postav) + 1) * sizeof(char));
-            strcpy(i->postav, temp_postav);
+            if (find) *find = '\0';
+            prod.postav = (char*)malloc((strlen(temp_postav) + 1) * sizeof(char));
+            strcpy(prod.postav, temp_postav);
 
-            i++;
-            k++;
-
-            if (k >= n)
-            {
-                n += 10;
-                prod = (product*)realloc(prod, n * sizeof(product));
-                i = prod + k;
-            }
+            head = Add(head, prod, tail);
         }
-        massiv->product = prod;
-        massiv->length = k;
         fclose(f);
-        return massiv;
+        return head;
     }
 }
 
-void vivod_spiska(massiv_productov* massiv)
+void vivod_spiska(NODE* head)
 {
-    int len = massiv->length;
-    product* prod = massiv->product;
-    product* i = prod;
-    for (; i < prod + len; i++)
+    NODE* p = head;
+    printf("Список товаров:\n");
+    while (p != NULL)
     {
-        printf("%s %s %s %s %s %s", i->code, i->name, i->price, i->qty, i->adress, i->postav);
-        printf("\n");
+        printf("%s %s %s %s %s %s\n", 
+               p->info->code, 
+               p->info->name, 
+               p->info->price, 
+               p->info->qty, 
+               p->info->adress, 
+               p->info->postav);
+        p = p->next;
     }
 }
 
-void vivod_producta(massiv_productov* massiv, char* product_name)
+void vivod_producta(NODE* head, char* product_name)
 {
-    int len = massiv->length;
-    product* prod = massiv->product;
-    product* i = prod;
-    for (; i < prod + len; i++)
+    NODE* p = head;
+    while (p != NULL)
     {
-        if (strstr(i->name, product_name) && strlen(i->name) == strlen(product_name))
+        if (strstr(p->info->name, product_name) && strlen(p->info->name) == strlen(product_name))
         {
             break;
         }
+        p = p->next;
     }
-    printf("Информация о продукте %s\n", product_name);
-    printf("%s %s %s %s %s %s\n", i->code, i->name, i->price, i->qty, i->adress, i->postav);
-}
-
-int udalenie_tovara_postavshika(massiv_productov* massiv, char* postav_name)
-{
-    int len = massiv->length;
-    product* prod = massiv->product;
-    product* i = prod;
-    product* j;
-
-    for (; i < prod + len; i++)
+    
+    if (p != NULL)
     {
-        if (strstr(i->postav, postav_name) && strlen(i->postav) == strlen(postav_name))
-        {
-            for (j = i; j < prod + len - 1; j++) // Исправлено: j < prod + len - 1, чтобы не выходить за границы
-            {
-                *j = *(j + 1);
-            }
-            i--;
-            len--;
-        }
+        printf("Информация о продукте %s\n", product_name);
+        printf("%s %s %s %s %s %s\n", 
+               p->info->code, 
+               p->info->name, 
+               p->info->price, 
+               p->info->qty, 
+               p->info->adress, 
+               p->info->postav);
     }
-    massiv->length = len;
-    massiv->product = (product*)realloc(prod, len * sizeof(product));
-
-    vivod_spiska(massiv);
-    return 1;
+    else
+    {
+        printf("Продукт %s не найден\n", product_name);
+    }
 }
 
-int zapis_file(FILE* file, massiv_productov* massiv)
+NODE* udalenie_tovara_postavshika(NODE* head, NODE** tail, char* postav_name)
 {
-    int len = massiv->length;
-    product* prod = massiv->product;
-    product* i;
+    NODE* p = head;
+    NODE* next_node;
+    
+    while (p != NULL)
+    {
+        next_node = p->next;
+        if (strstr(p->info->postav, postav_name) && strlen(p->info->postav) == strlen(postav_name))
+        {
+            if (p->prev)
+            {
+                p->prev->next = p->next;
+            }
+            else
+            {
+                head = p->next;
+            }
+            
+            if (p->next)
+            {
+                p->next->prev = p->prev;
+            }
+            else
+            {
+                *tail = p->prev;
+            }
+            
+            free(p->info->name);
+            free(p->info->price);
+            free(p->info->qty);
+            free(p->info->adress);
+            free(p->info->postav);
+            free(p->info);
+            free(p);
+        }
+        p = next_node;
+    }
+    
+    vivod_spiska(head);
+    return head;
+}
 
-    for (i = prod; i < prod + len; i++)
+int zapis_file(FILE* file, NODE* head)
+{
+    NODE* p = head;
+    while (p != NULL)
     {
         fprintf(file, "%s\n%s\n%s\n%s\n%s\n%s\n",
-            i->code, i->name, i->price, i->qty, i->adress, i->postav);
+            p->info->code, 
+            p->info->name, 
+            p->info->price, 
+            p->info->qty, 
+            p->info->adress, 
+            p->info->postav);
+        p = p->next;
     }
     fclose(file);
     return 1;
@@ -314,7 +240,8 @@ int main()
     char product_name[100];
     char postav_name[100];
     FILE* file;
-    massiv_productov* massiv = NULL;
+    NODE* head = NULL;
+    NODE* tail = NULL;
     int k;
     char* find;
     char buffer[100];
@@ -342,7 +269,7 @@ int main()
             {
                 *find = '\0';
             }
-            massiv = vvod(filename);
+            head = vvod(filename, &tail);
             break;
         }
 
@@ -355,9 +282,9 @@ int main()
             {
                 *find = '\0';
             }
-            if (massiv)
+            if (head)
             {
-                vivod_producta(massiv, product_name);
+                vivod_producta(head, product_name);
             }
             else
             {
@@ -375,9 +302,9 @@ int main()
             {
                 *find = '\0';
             }
-            if (massiv)
+            if (head)
             {
-                udalenie_tovara_postavshika(massiv, postav_name);
+                head = udalenie_tovara_postavshika(head, &tail, postav_name);
             }
             else
             {
@@ -389,9 +316,9 @@ int main()
         case 4:
         {
             printf("\n Список товаров:\n");
-            if (massiv)
+            if (head)
             {
-                vivod_spiska(massiv);
+                vivod_spiska(head);
             }
             else
             {
@@ -409,7 +336,7 @@ int main()
             {
                 *find = '\0';
             }
-            if (massiv)
+            if (head)
             {
                 if ((file = fopen(filename, "w")) == NULL)
                 {
@@ -417,7 +344,7 @@ int main()
                 }
                 else
                 {
-                    zapis_file(file, massiv);
+                    zapis_file(file, head);
                     printf("\n Данные успешно записаны в файл.\n");
                 }
             }
